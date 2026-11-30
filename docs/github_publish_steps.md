@@ -1,6 +1,6 @@
 # GitHub 发布步骤（Windows）
 
-> 本文假设你已经在 `D:\FDE\enterprise-rag-github` 目录中。仓库尚未 push，公开发布前请先完成下面的安全检查。
+> 本文假设你已经进入 `enterprise-rag-github` 仓库根目录。仓库尚未 push，公开发布前请先完成下面的安全检查。
 
 ## 0. 先确认工具链
 
@@ -15,7 +15,7 @@ gh auth status
 ## 1. 发布前安全检查
 
 ```powershell
-cd D:\FDE\enterprise-rag-github
+cd path\to\enterprise-rag-github   # 换成你的仓库根目录
 git status --short
 ```
 
@@ -37,7 +37,7 @@ git grep -n -I -E "sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}" --
 ## 2. 初始化仓库并提交
 
 ```powershell
-cd D:\FDE\enterprise-rag-github
+cd path\to\enterprise-rag-github   # 换成你的仓库根目录
 git init
 git add .
 git status
