@@ -1,0 +1,25 @@
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.git/
+.gitignore
+
+# Secrets are supplied at runtime by docker-compose.
+.env
+.env.*
+!.env.example
+
+# Persistent data is mounted into the container, not copied into the image.
+model_cache/
+chroma_db/
+uploads/
+results/
+old_versions/
+.pip-cache/
+pip_cache/
+torchinductor*/
+*.log
+rag_*.csv
+rag_*.json

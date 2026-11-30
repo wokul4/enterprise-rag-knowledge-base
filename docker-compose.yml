@@ -1,0 +1,23 @@
+services:
+  rag-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fde-rag-app
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    environment:
+      HF_HOME: /app/model_cache/huggingface
+      HF_HUB_CACHE: /app/model_cache/huggingface/hub
+      PYTHONUNBUFFERED: "1"
+      TOKENIZERS_PARALLELISM: "false"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    volumes:
+      - ./chroma_db:/app/chroma_db
+      - ./uploads:/app/uploads
+      - ./model_cache:/app/model_cache
+    gpus: all
+    shm_size: "1gb"
+    restart: unless-stopped

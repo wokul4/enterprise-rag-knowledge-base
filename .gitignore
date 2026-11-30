@@ -1,0 +1,84 @@
+# ---------------------------------------------------------
+# Python
+# ---------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# ---------------------------------------------------------
+# Virtual environments
+# ---------------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+
+# ---------------------------------------------------------
+# Secrets（真实密钥永不入库，仅保留模板）
+# ---------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---------------------------------------------------------
+# 本地运行数据（向量库、上传文件、模型缓存）
+# ---------------------------------------------------------
+/chroma_db/
+/uploads/
+/model_cache/
+/instance/
+/logs/
+*.log
+
+# 本地缓存
+.pip-cache/
+/pip_cache/
+/jieba.cache
+/torchinductor*/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---------------------------------------------------------
+# 评测原始产物（可能包含文档片段与模型回答，不公开）
+# 只提交 evaluation/results/ 下脱敏后的汇总 JSON
+# ---------------------------------------------------------
+/rag_quality_results_*.csv
+/rag_quality_summary_*.json
+/rag_concurrency_*.csv
+/rag_concurrency_*.json
+/rag_performance_benchmark_*.csv
+/rag_performance_benchmark_*.json
+/rag_hybrid_tuning_*.csv
+/rag_evaluation_results_*.csv
+/rag_comparison_results_*.csv
+/results/
+
+# ---------------------------------------------------------
+# 私有测试集与测试问题（只提交 example 版本）
+# ---------------------------------------------------------
+/test_cases.json
+/concurrency_questions.json
+
+# ---------------------------------------------------------
+# 历史备份文件
+# ---------------------------------------------------------
+/old_versions/
+app_backup.py
+app_hybrid_reliable.py
+evaluate_rag_quality_backup.py
+requirements_before_cuda.txt
+
+# ---------------------------------------------------------
+# 编辑器 / 操作系统
+# ---------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
