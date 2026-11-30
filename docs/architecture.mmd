@@ -1,0 +1,51 @@
+flowchart TD
+    subgraph Upload["文档入库链路"]
+        U1["用户上传 PDF<br/>单文件 ≤10MB / 批量 ≤10 个且 ≤50MB"] --> U2{"扩展名校验<br/>仅 .pdf"}
+        U2 -->|不通过| UX["返回错误提示"]
+        U2 -->|通过| U3["SHA-256 计算文件指纹"]
+        U3 --> U4{"是否已存在<br/>相同 file_hash"}
+        U4 -->|重复| UX
+        U4 -->|新文件| U5["pypdf 逐页抽取文本"]
+        U5 --> U6{"是否抽到文字"}
+        U6 -->|否，扫描件| UX
+        U6 -->|是| U7["按 500 字切块<br/>overlap 80"]
+        U7 --> U8["bge-small-zh-v1.5 编码<br/>CPU + 归一化向量"]
+        U8 --> U9[("ChromaDB<br/>collection: enterprise_knowledge<br/>cosine")]
+        U9 --> U10["BM25 索引版本号 +1<br/>下次查询重建缓存"]
+        U9 --> U11["PDF 以 upload_id.pdf 落盘<br/>uploads/"]
+    end
+
+    subgraph Query["检索与回答链路"]
+        Q1["用户提问"] --> Q2{"知识库是否为空"}
+        Q2 -->|空| QX["提示先上传 PDF"]
+        Q2 -->|非空| Q3["向量召回 Top-10<br/>bge-small-zh-v1.5"]
+        Q2 -->|非空| Q4["BM25 召回 Top-10<br/>jieba 分词，仅保留正分"]
+        Q3 --> Q5["加权 RRF 融合<br/>BM25 0.75 / 向量 0.25，k=60"]
+        Q4 --> Q5
+        Q5 --> Q6["取融合后 Top-10"]
+        Q6 --> Q7["bge-reranker-base 精排<br/>GPU fp16，输出 Top-3"]
+        Q7 --> Q8{"相关性门控<br/>最高分 ≥ 阈值"}
+        Q8 -->|不通过| Q9["停止调用 LLM<br/>固定拒答文案"]
+        Q8 -->|通过| Q10["拼接证据上下文<br/>文件名 / 页码 / 文本块编号"]
+        Q10 --> Q11["DeepSeek 生成<br/>temperature 0.1<br/>要求逐字标注来源"]
+        Q11 --> Q12["二次证据复核<br/>temperature 0.0<br/>删除无依据内容"]
+        Q12 --> Q13{"引用校验<br/>来源是否来自真实元数据"}
+        Q13 -->|不通过| Q14["拦截并返回安全拒答"]
+        Q13 -->|通过| Q15["Markdown 渲染 + bleach 白名单"]
+        Q15 --> Q16["页面展示答案与检索结果"]
+    end
+
+    subgraph Deploy["部署形态"]
+        D1["Dockerfile<br/>nvidia/cuda:12.6.3 + Python 3.12 venv"] --> D2["requirements-docker.txt<br/>torch 2.14.1+cu126"]
+        D2 --> D3["docker-compose.yml<br/>gpus: all / 端口 5000"]
+        D3 --> D4["挂载 chroma_db / uploads / model_cache"]
+        D4 --> D5["gunicorn 1 worker + 4 threads<br/>避免重复占用显存"]
+    end
+
+    Query --> Deploy
+
+    subgraph Eval["评测与压测"]
+        E1["evaluate_rag_quality.py<br/>Hit@3 / Page Recall@3 / MRR / 门控"]
+        E2["benchmark_rag_performance.py<br/>分阶段耗时 / GPU 显存 / 不调用 LLM"]
+        E3["rag_concurrency_test.py<br/>/search 并发 / 吞吐 / P95 / GPU 采样"]
+    end
