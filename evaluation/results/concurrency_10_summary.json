@@ -1,0 +1,59 @@
+{
+  "report_type": "docker_concurrency_summary",
+  "snapshot_date": "2026-11-30",
+  "data_note": "由 rag_concurrency_test.py 对 Docker 容器内 /search 接口做 POST 压测，覆盖「检索 + DeepSeek 生成 + 二次证据复核」完整链路。已脱敏，仅保留汇总。",
+  "deployment": {
+    "container": "Docker (nvidia/cuda:12.6.3 + gunicorn, 1 worker / 4 threads)",
+    "endpoint": "http://127.0.0.1:5000/search",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "gpu_total_memory_mb": 6141
+  },
+  "test_design": {
+    "concurrency_levels": [1, 5, 10],
+    "rounds": 3,
+    "warmup_requests": 1,
+    "formal_requests": 48,
+    "estimated_max_deepseek_calls": 98,
+    "note": "预热请求不计入统计；每个正常问答请求通常触发 DeepSeek 两次调用（生成 + 复核），因此成本估算按 2 倍计算。"
+  },
+  "level_10": {
+    "concurrency": 10,
+    "rounds": 3,
+    "requests": 30,
+    "success": 30,
+    "partial": 0,
+    "gate_rejected": 0,
+    "failures": 0,
+    "wall_time_seconds": 19.53,
+    "throughput_requests_per_second": 1.536,
+    "latency_avg_ms": 4137.86,
+    "latency_p50_ms": 4237.99,
+    "latency_p95_ms": 6579.65,
+    "latency_min_ms": 1993.9,
+    "latency_max_ms": 6754.63
+  },
+  "reference_levels_in_same_run": [
+    {"concurrency": 1, "requests": 3, "throughput_requests_per_second": 0.386, "latency_avg_ms": 2592.31, "latency_p95_ms": 2866.89, "success": 3},
+    {"concurrency": 5, "requests": 15, "throughput_requests_per_second": 1.106, "latency_avg_ms": 3150.37, "latency_p95_ms": 5258.57, "success": 15}
+  ],
+  "gpu_sampling": {
+    "interval_seconds": 0.5,
+    "sample_count": 71,
+    "max_gpu_util_percent": 100.0,
+    "avg_gpu_util_percent": 12.32,
+    "max_memory_used_mb": 1021.0,
+    "memory_total_mb": 6141.0,
+    "max_temperature_c": 54.0
+  },
+  "findings": [
+    "10 并发下 30/30 请求全部成功，没有超时、HTTP 错误或链路异常。",
+    "平均延迟 4.14 s、P95 6.58 s，相比 1 并发（平均 2.59 s）增长约 1.6 倍，主要瓶颈是 DeepSeek 生成与二次复核的外部往返。",
+    "GPU 平均利用率只有 12.32%，显存峰值 1021 MB，说明 Reranker 推理不是该链路的瓶颈。"
+  ],
+  "limitations": [
+    "压测使用同一台机器的本地网络，没有跨网络延迟。",
+    "延迟包含 DeepSeek API 的实际响应时间，会随 API 侧负载波动。",
+    "gunicorn 只开 1 个 worker（避免重复加载 GPU 模型），线程数为 4，并发能力受此配置限制。",
+    "结果不代表生产环境 SLA。"
+  ]
+}

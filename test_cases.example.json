@@ -1,0 +1,57 @@
+{
+  "_README": "这是脱敏的示例测试集，只包含虚构文档和虚构问题。请复制为 test_cases.json 后替换成你自己知识库的问题，再运行 evaluate_rag_quality.py。",
+  "positive_cases": [
+    {
+      "id": "Q01",
+      "question": "示例员工手册规定，连续请假超过三个工作日需要哪些负责人审批？",
+      "source_hint": "示例员工手册",
+      "relevant_page_groups": [[1]],
+      "expected_groups": [
+        ["直属负责人", "部门负责人"]
+      ]
+    },
+    {
+      "id": "Q02",
+      "question": "示例设备说明书里，温湿度记录仪默认每隔多长时间记录一次数据？",
+      "source_hint": "示例设备说明书",
+      "relevant_page_groups": [[2]],
+      "expected_groups": [
+        ["10分钟", "10 分钟"]
+      ]
+    },
+    {
+      "id": "Q03",
+      "question": "示例平台文档中，部署动态分数题目时题目类型应该选择什么？",
+      "source_hint": "示例平台部署文档",
+      "relevant_page_groups": [[3]],
+      "expected_groups": [
+        ["dynamic"]
+      ]
+    },
+    {
+      "id": "Q04",
+      "question": "示例员工手册规定，员工发现考勤记录有异议应在收到统计结果后几天内提出更正申请？",
+      "source_hint": "示例员工手册",
+      "relevant_page_groups": [[2]],
+      "expected_groups": [
+        ["5个工作日", "5 个工作日", "五个工作日"]
+      ]
+    }
+  ],
+  "negative_cases": [
+    {
+      "id": "N01",
+      "question": "示例员工手册是否明确规定夜班津贴的具体金额？",
+      "source_hint": "示例员工手册",
+      "expected_refusal": "根据当前知识库资料，无法确定该问题。",
+      "note": "示例文档中没有夜班津贴金额，用于验证无答案时的拒答行为。"
+    },
+    {
+      "id": "N02",
+      "question": "示例设备说明书里是否给出了该设备的防水等级测试报告编号？",
+      "source_hint": "示例设备说明书",
+      "expected_refusal": "根据当前知识库资料，无法确定该问题。",
+      "note": "示例文档只描述使用方式，不包含测试报告编号，属于典型的无答案问题。"
+    }
+  ]
+}

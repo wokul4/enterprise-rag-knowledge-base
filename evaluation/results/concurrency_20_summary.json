@@ -1,0 +1,62 @@
+{
+  "report_type": "docker_concurrency_summary",
+  "snapshot_date": "2026-11-30",
+  "data_note": "由 rag_concurrency_test.py 对 Docker 容器内 /search 接口做 POST 压测，覆盖「检索 + DeepSeek 生成 + 二次证据复核」完整链路。已脱敏，仅保留汇总。",
+  "deployment": {
+    "container": "Docker (nvidia/cuda:12.6.3 + gunicorn, 1 worker / 4 threads)",
+    "endpoint": "http://127.0.0.1:5000/search",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "gpu_total_memory_mb": 6141
+  },
+  "test_design": {
+    "concurrency_levels": [20],
+    "rounds": 2,
+    "warmup_requests": 1,
+    "formal_requests": 40,
+    "estimated_max_deepseek_calls": 82,
+    "note": "本轮单独测试 20 并发；预热请求不计入统计；成本估算按每请求 2 次 DeepSeek 调用计算。"
+  },
+  "level_20": {
+    "concurrency": 20,
+    "rounds": 2,
+    "requests": 40,
+    "success": 40,
+    "partial": 0,
+    "gate_rejected": 0,
+    "failures": 0,
+    "wall_time_seconds": 23.75,
+    "throughput_requests_per_second": 1.684,
+    "latency_avg_ms": 6706.9,
+    "latency_p50_ms": 6644.0,
+    "latency_p95_ms": 11409.61,
+    "latency_min_ms": 2177.08,
+    "latency_max_ms": 12479.67
+  },
+  "gpu_sampling": {
+    "interval_seconds": 0.5,
+    "sample_count": 42,
+    "max_gpu_util_percent": 93.0,
+    "avg_gpu_util_percent": 17.36,
+    "max_memory_used_mb": 1021.0,
+    "memory_total_mb": 6141.0,
+    "max_temperature_c": 52.0
+  },
+  "comparison_with_10_concurrency": {
+    "throughput_change": "1.536 req/s -> 1.684 req/s（+9.6%）",
+    "avg_latency_change": "4137.86 ms -> 6706.9 ms（+62.1%）",
+    "p95_latency_change": "6579.65 ms -> 11409.61 ms（+73.4%）",
+    "note": "吞吐提升有限而延迟明显上升，说明瓶颈在外部 API 往返与下游排队，而不是本地 GPU 算力。"
+  },
+  "findings": [
+    "20 并发下 40/40 请求全部成功，没有超时、HTTP 错误或链路异常。",
+    "吞吐从 1.536 req/s 提升到 1.684 req/s，边际收益已很小；P95 延迟超过 11 s。",
+    "GPU 平均利用率 17.36%，显存峰值仍为 1021 MB，本地推理资源有明显余量。"
+  ],
+  "limitations": [
+    "只测了 20 并发这一个级别，样本量 40 个请求，P95 的稳定性有限。",
+    "压测使用同一台机器的本地网络，没有跨网络延迟。",
+    "延迟包含 DeepSeek API 的实际响应时间，会随 API 侧负载波动。",
+    "gunicorn 只开 1 个 worker（避免重复加载 GPU 模型），线程数为 4，并发能力受此配置限制。",
+    "结果不代表生产环境 SLA。"
+  ]
+}

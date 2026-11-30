@@ -1,0 +1,58 @@
+{
+  "report_type": "retrieval_quality_summary",
+  "snapshot_date": "2026-11-30",
+  "data_note": "私有测试集上的真实评测结果，已脱敏：只保留汇总指标，不含问题原文、文档名、检索片段和模型回答。",
+  "environment": {
+    "os": "Windows",
+    "python": "3.12.3",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "gpu_total_memory_mb": 6141,
+    "embedding_model": "BAAI/bge-small-zh-v1.5 (CPU)",
+    "reranker_model": "BAAI/bge-reranker-base (GPU, fp16)",
+    "answer_model": "deepseek-flash",
+    "chroma_collection_chunks": 17
+  },
+  "retrieval_config": {
+    "vector_top_k": 10,
+    "bm25_top_k": 10,
+    "rrf_candidate_top_k": 10,
+    "final_top_k": 3,
+    "bm25_weight": 0.75,
+    "vector_weight": 0.25,
+    "rrf_k": 60,
+    "min_reranker_score": 0.0
+  },
+  "dataset": {
+    "positive_cases": 20,
+    "negative_cases": 2,
+    "repetitions": 3,
+    "positive_runs": 60,
+    "negative_runs": 6
+  },
+  "metrics": {
+    "hit_at_3": 1.0,
+    "page_recall_at_3": 1.0,
+    "mrr": 0.8917,
+    "retrieval_latency_mean_ms": 119.36,
+    "retrieval_latency_p50_ms": 119.42,
+    "retrieval_latency_p95_ms": 140.63,
+    "retrieval_latency_std_ms": 12.45,
+    "reranker_inference_mean_ms": 79.48,
+    "positive_gate_passed": 60,
+    "positive_gate_total": 60,
+    "negative_gate_rejected": 6,
+    "negative_gate_total": 6
+  },
+  "checks": {
+    "hit_at_3": "60/60 次检索的前 3 条结果至少命中一个标注页面",
+    "page_recall_at_3": "60/60 次检索覆盖全部标注相关页面",
+    "mrr": "三轮均为 0.8917：多数问题第 1 位命中，个别问题第 2 位命中",
+    "gate": "正向 60/60 通过相关性门控；负向 6/6 被拒答，两道负向题的 Reranker 最高分分别为 -5.5547 和 -6.5469，低于阈值 0.0"
+  },
+  "limitations": [
+    "测试集规模较小（17 个文本块、20 道正向题、2 道无答案题），指标只反映当前这个私有知识库。",
+    "Hit@3 与 Page Recall@3 已饱和为 100%，继续区分不同检索方案的能力有限。",
+    "检索指标不等于答案正确率；关键词规则初筛也不等于人工语义评审。",
+    "结果为单机、单卡、当前网络和 DeepSeek API 条件下的测量值，不代表生产环境 SLA。"
+  ]
+}

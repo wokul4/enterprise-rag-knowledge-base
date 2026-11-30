@@ -1,0 +1,39 @@
+{
+  "report_type": "retrieval_performance_benchmark",
+  "snapshot_date": "2026-11-30",
+  "data_note": "使用 benchmark_rag_performance.py 生成，只做检索链路压测，不调用 DeepSeek，因此不产生 API 费用。已脱敏，仅保留汇总。",
+  "environment": {
+    "os": "Windows",
+    "python": "3.12.3",
+    "torch": "2.14.1+cu126",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "gpu_total_memory_mb": 6141,
+    "gpu_peak_allocated_mb": 608.07,
+    "chroma_collection_chunks": 17
+  },
+  "setup": {
+    "runs": 3,
+    "warmup_retrievals": 2,
+    "embedding_load_ms": 4366.62,
+    "reranker_load_ms": 5049.84,
+    "positive_runs": 60
+  },
+  "stage_latency_ms": {
+    "embedding_encode": {"mean": 17.07, "p95": 28.27},
+    "vector_query": {"mean": 14.88, "p95": 17.57},
+    "bm25_search": {"mean": 0.38, "p95": 0.51},
+    "rrf_fusion": {"mean": 0.01, "p95": 0.01},
+    "reranker_inference": {"mean": 79.48, "p95": 90.45},
+    "retrieval_total": {"mean": 119.36, "p95": 140.63, "min": 97.83, "max": 145.43}
+  },
+  "notes": [
+    "BM25 索引在首次构建后按版本号缓存，60/60 次正式测试均命中缓存。",
+    "Reranker 单次推理（3 组 query-passage 打分）是检索链路中占比最大的阶段，约占总耗时的 66.6%。",
+    "embedding 固定运行在 CPU 上，约占 14.3%；向量查询约占 12.5%。",
+    "耗时包含 Flask 进程内调用开销，但不包含 DeepSeek 生成与二次复核。"
+  ],
+  "limitations": [
+    "知识库只有 17 个文本块，向量库规模远小于真实企业知识库，检索耗时不具备外推性。",
+    "结果为单机、单卡条件下的测量值，不代表生产环境 SLA。"
+  ]
+}
